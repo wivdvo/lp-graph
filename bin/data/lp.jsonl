@@ -224,3 +224,4 @@
 {"abs":1219,"champ":82,"delta":19,"div":"IV","dur":1902,"gameId":8062721078,"kind":"exact","l":83,"lp":19,"queue":"RANKED_FLEX_SR","queueId":440,"start":1796154458294,"t":1796156360294,"tier":"GOLD","w":84,"win":true}
 {"abs":1238,"champ":84,"delta":19,"div":"IV","dur":1813,"gameId":8062795853,"kind":"exact","l":83,"lp":38,"queue":"RANKED_FLEX_SR","queueId":440,"start":1796157520902,"t":1796159333902,"tier":"GOLD","w":85,"win":true}
 {"abs":1258,"champ":84,"delta":20,"div":"IV","dur":1639,"gameId":8062840229,"kind":"exact","l":83,"lp":58,"queue":"RANKED_FLEX_SR","queueId":440,"start":1796159616277,"t":1796161255277,"tier":"GOLD","w":86,"win":true}
+{"abs":1568,"champ":84,"delta":18,"div":"I","dur":1565,"gameId":8063368581,"kind":"exact","l":64,"lp":68,"queue":"RANKED_SOLO_5x5","queueId":420,"start":1796224592263,"t":1796226157263,"tier":"GOLD","w":59,"win":true}
