@@ -142,13 +142,26 @@ pub fn loss_hit_floor(lp_after: i64) -> bool {
     lp_after == 0
 }
 
+/// A loss that dropped you into a lower division (e.g. Platinum IV 0 LP -> Gold I 50 LP).
+/// Its LP change includes the demotion reset, so it isn't a normal loss either.
+pub fn demoted(abs_after: i64, delta: i64) -> bool {
+    let division = |abs: i64| if abs >= crate::rank::MASTER_ABS { crate::rank::MASTER_ABS / 100 } else { abs.max(0) / 100 };
+    delta < 0 && division(abs_after) < division(abs_after - delta)
+}
+
+/// Should this loss count toward the average LP loss? Not when it was cut short by the
+/// 0 LP floor or included a demotion.
+pub fn normal_loss(lp_after: i64, abs_after: i64, delta: i64) -> bool {
+    !loss_hit_floor(lp_after) && !demoted(abs_after, delta)
+}
+
 pub fn averages(records: &[Record], queue: &str) -> (f64, f64) {
     let (mut ws, mut wn, mut ls, mut ln) = (0i64, 0i64, 0i64, 0i64);
     for r in records.iter().filter(|r| r.queue == queue && r.kind == Kind::Exact) {
         if r.win && r.delta > 0 {
             ws += r.delta;
             wn += 1;
-        } else if !r.win && r.delta < 0 && !loss_hit_floor(r.lp) {
+        } else if !r.win && r.delta < 0 && normal_loss(r.lp, r.abs, r.delta) {
             ls += -r.delta;
             ln += 1;
         }
@@ -183,6 +196,22 @@ mod tests {
             t: 0, queue: "Q".into(), tier: "GOLD".into(), div: "I".into(), lp, wins: 0, losses: 0, abs: 0,
             delta, game_id: 0, champ: 0, win, kind: Kind::Exact, start: 0, duration: 0,
         }
+    }
+
+    fn game_at(win: bool, delta: i64, lp: i64, abs: i64) -> Record {
+        Record { abs, ..game(win, delta, lp) }
+    }
+
+    #[test]
+    fn demotions_are_left_out_but_promotions_count() {
+        let recs = vec![
+            game_at(false, -50, 50, 1550), // Platinum IV 0 -> Gold I 50: demotion
+            game_at(false, -22, 43, 1543), // normal loss within Gold I
+            game_at(true, 23, 9, 1609),    // Gold I 86 -> Platinum IV 9: promotion, counts
+        ];
+        assert_eq!(averages(&recs, "Q"), (23.0, 22.0));
+        assert!(demoted(1550, -50));
+        assert!(!demoted(1543, -22));
     }
 
     #[test]

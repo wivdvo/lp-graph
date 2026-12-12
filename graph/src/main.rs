@@ -1090,9 +1090,12 @@ fn toggle_estimates(app: &mut App) {
 fn climb_rate(all: &[Pt]) -> Option<(f64, usize, f64, usize)> {
     let exact = || all.iter().rev().filter(|p| p.kind == PtKind::Exact);
     let wins: Vec<i64> = exact().filter(|p| p.win).take(3).map(|p| p.delta).collect();
-    // losses that ended at 0 LP were cut short by the 0 LP floor: skip them
-    let losses: Vec<i64> =
-        exact().filter(|p| !p.win && !store::loss_hit_floor(rank::from_abs(p.abs).2)).take(3).map(|p| -p.delta).collect();
+    // skip losses cut short by the 0 LP floor and losses that included a demotion
+    let losses: Vec<i64> = exact()
+        .filter(|p| !p.win && store::normal_loss(rank::from_abs(p.abs).2, p.abs, p.delta))
+        .take(3)
+        .map(|p| -p.delta)
+        .collect();
     if wins.is_empty() || losses.is_empty() {
         return None;
     }
